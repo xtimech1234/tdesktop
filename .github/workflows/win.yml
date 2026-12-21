@@ -199,24 +199,7 @@ jobs:
           path: TBuild/Libraries/win64
           key: ${{ steps.cache-libs.outputs.cache-primary-key }}
 
-      - name: Prepare private packer header.
-        id: packer-private
-        if: env.ONLY_CACHE == 'false'
-        shell: pwsh
-        env:
-          PACKER_PRIVATE_HEADER: ${{ secrets.PACKER_PRIVATE_HEADER }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:PACKER_PRIVATE_HEADER)) {
-            throw 'Missing required secret: PACKER_PRIVATE_HEADER'
-          }
-
-          $privateDirectory = Join-Path $env:TBUILD 'DesktopPrivate'
-          New-Item -ItemType Directory -Path $privateDirectory -Force | Out-Null
-          [System.IO.File]::WriteAllText(
-            (Join-Path $privateDirectory 'packer_private.h'),
-            $env:PACKER_PRIVATE_HEADER,
-            [System.Text.UTF8Encoding]::new($false))
-
+     
       - name: Telegram Desktop build.
         if: env.ONLY_CACHE == 'false'
         env:
@@ -276,7 +259,7 @@ jobs:
           retention-days: 90
 
       - name: Prepare release packaging.
-        if: env.ONLY_CACHE == 'false' && (env.UPLOAD_ARTIFACT == 'true' || github.ref == 'refs/heads/nightly')
+        if: env.ONLY_CACHE == 'false'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -313,7 +296,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not install git-archive-all.' }
 
       - name: Package release artifacts.
-        if: env.ONLY_CACHE == 'false' && (env.UPLOAD_ARTIFACT == 'true' || github.ref == 'refs/heads/nightly')
+        if: env.ONLY_CACHE == 'false'
         run: |
           set "OUT=%TBUILD%\%REPO_NAME%\out\Release"
           set "ARTIFACT_DIR=%GITHUB_WORKSPACE%\artifact"
@@ -331,7 +314,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         name: Upload release artifacts.
-        if: env.ONLY_CACHE == 'false' && (env.UPLOAD_ARTIFACT == 'true' || github.ref == 'refs/heads/nightly')
+        if: env.ONLY_CACHE == 'false'
         with:
           name: 64Gram-windows-x64-${{ env.RELEASE_VERSION }}-${{ github.sha }}
           path: artifact\
