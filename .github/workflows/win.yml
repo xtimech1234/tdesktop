@@ -108,6 +108,7 @@ jobs:
           if (Test-Path -LiteralPath $buildRoot) {
             throw "The disposable runner must start without $buildRoot."
           }
+          attrib -R -S -H "$workspaceBuild\*" /S /D
 
           Move-Item -LiteralPath $workspaceBuild -Destination $buildRoot
           New-Item -ItemType Junction -Path $workspaceBuild -Target $buildRoot | Out-Null
