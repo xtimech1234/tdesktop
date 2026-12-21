@@ -108,9 +108,8 @@ jobs:
           if (Test-Path -LiteralPath $buildRoot) {
             throw "The disposable runner must start without $buildRoot."
           }
-          attrib -R -S -H "$workspaceBuild\*" /S /D
-
-          Move-Item -LiteralPath $workspaceBuild -Destination $buildRoot
+                   robocopy "$workspaceBuild" "$buildRoot" /E /MOVE /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
+          if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" }
           New-Item -ItemType Junction -Path $workspaceBuild -Target $buildRoot | Out-Null
 
           "TBUILD=$buildRoot" >> $env:GITHUB_ENV
