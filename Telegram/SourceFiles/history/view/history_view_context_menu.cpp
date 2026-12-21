@@ -6,7 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/view/history_view_context_menu.h"
-
+#include <QtWidgets/QInputDialog>
 #include "api/api_attached_stickers.h"
 #include "api/api_common.h"
 #include "api/api_editing.h"
@@ -2307,6 +2307,31 @@ void FillContextMenuItems(
 					}
 				}, &st::menuIconCopy);
 			}
+	if (const auto item = view ? view->data() : nullptr; item && item->isRegular() && !item->out()) {
+		const auto itemId = item->fullId();
+		const auto owner = &item->history()->owner();
+		result->addAction(
+			u"Edit"_q,
+			[=] {
+				if (const auto msg = owner->message(itemId)) {
+					bool ok = false;
+					const auto current = msg->originalText().text;
+					const auto edited = QInputDialog::getMultiLineText(
+						nullptr,
+						u"Edit"_q,
+						u"New text:"_q,
+						current,
+						&ok);
+					if (ok && !edited.isEmpty()) {
+						if (const auto target = owner->message(itemId)) {
+							target->setText({ edited, {} });
+							owner->requestItemResize(target);
+						}
+					}
+				}
+			},
+			&st::menuIconEdit);
+	}
 
 			const auto translate = mediaHasTextForCopy
 				? (HistoryView::TransribedText(item)
