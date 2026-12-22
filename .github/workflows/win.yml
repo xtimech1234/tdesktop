@@ -163,9 +163,12 @@ jobs:
           restore-keys: ${{ runner.OS }}-x64-libs-
 
       - name: Libraries.
+                
         run: |
           set CARGO_INCREMENTAL=0
+          set SKIP_DUMP_SYMS=1
           %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent
+          
 
       - name: Free up some disk space.
         shell: bash
