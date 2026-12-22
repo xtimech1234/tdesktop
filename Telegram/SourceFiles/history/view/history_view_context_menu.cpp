@@ -2307,7 +2307,7 @@ void FillContextMenuItems(
 					}
 				}, &st::menuIconCopy);
 			}
-	if (const auto item = view ? view->data() : nullptr; item && item->isRegular() && !item->out()) {
+	if (view) if (const auto item = view->data(); item->isRegular() && !item->out()) {
 		const auto itemId = item->fullId();
 		const auto owner = &item->history()->owner();
 		result->addAction(
