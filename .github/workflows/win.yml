@@ -216,11 +216,11 @@ jobs:
           -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF ^
           -D CMAKE_POLICY_DEFAULT_CMP0194=NEW ^
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
-          -D CMAKE_DISABLE_PRECOMPILE_HEADERS=ON ^
+          -D CMAKE_CXX_FLAGS="/Zm200" ^
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
           if errorlevel 1 exit /b 1
 
-          cmake --build ..\out --config Release --parallel 2
+          cmake --build ..\out --config Release --parallel 1
 
       - name: Remove private packer header.
         if: always() && steps.packer-private.outcome == 'success'
