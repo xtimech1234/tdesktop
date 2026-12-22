@@ -188,7 +188,6 @@ jobs:
           path: TBuild/Libraries/win64
           key: ${{ steps.cache-libs.outputs.cache-primary-key }}
 
-     
       - name: Telegram Desktop build.
         if: env.ONLY_CACHE == 'false'
         env:
@@ -220,7 +219,7 @@ jobs:
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
           if errorlevel 1 exit /b 1
 
-          cmake --build ..\out --config Release --parallel
+          cmake --build ..\out --config Release --parallel 2
 
       - name: Remove private packer header.
         if: always() && steps.packer-private.outcome == 'success'
@@ -228,7 +227,7 @@ jobs:
         run: Remove-Item -LiteralPath (Join-Path $env:TBUILD 'DesktopPrivate/packer_private.h') -Force
 
       - name: Collect debugging symbols.
-        if: env.ONLY_CACHE == 'false' && (env.UPLOAD_ARTIFACT == 'true' || github.ref == 'refs/heads/nightly')
+        if:        false
         run: |
           set "OUT=%TBUILD%\%REPO_NAME%\out\Release"
           mkdir symbols\modules\x64
@@ -240,7 +239,7 @@ jobs:
           )
 
       - name: Upload debugging symbols.
-        if: env.ONLY_CACHE == 'false' && (env.UPLOAD_ARTIFACT == 'true' || github.ref == 'refs/heads/nightly')
+        if:        false
         uses: actions/upload-artifact@v7
         with:
           name: 64Gram-symbols-windows-x64-${{ github.sha }}
