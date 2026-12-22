@@ -15,7 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include <QtCore/QThread>
 
 #include <algorithm>
-
+#define PACKER_DISABLE_PRIVATE
 #ifndef PACKER_DISABLE_PRIVATE
 extern const char *PrivateKey;
 extern const char *PrivateBetaKey;
