@@ -847,7 +847,20 @@ FillMenuResult FillSendMenu(
 				{ Api::DefaultSendWhenOnlineOptions() },
 				details); },
 			&icons.menuWhenOnline);
+
+
 	}
+		if (sending) {
+		menu->addAction(
+			u"Получить сейчас"_q,
+			[=] { action({ .type = ActionType::FakeIncomingNow }, details); },
+			&icons.menuSend);
+		menu->addAction(
+			u"Получить по таймеру..."_q,
+			[=] { action({ .type = ActionType::FakeIncomingScheduled }, details); },
+			&icons.menuSchedule);
+	}
+
 	if (sending && details.replyToForward) {
 		menu->addAction(
 			tr::lng_send_reply_to_forward(tr::now),
