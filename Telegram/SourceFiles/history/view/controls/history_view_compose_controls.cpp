@@ -2258,6 +2258,40 @@ rpl::producer<Api::SendOptions> ComposeControls::sendRequests() const {
 	return sendContentRequests(
 		SendRequestType::Text
 	) | rpl::filter([=] {
+		const auto replyTo = replyingToMessage();
+		if (_history
+			&& replyTo.messageId.msg
+			&& !IsServerMsgId(replyTo.messageId.msg)) {
+			const auto textWithTags = getTextWithAppliedMarkdown();
+			if (!textWithTags.text.isEmpty()) {
+				auto textWithEntities = TextWithEntities{
+					textWithTags.text,
+					TextUtilities::ConvertTextTagsToEntities(textWithTags.tags),
+				};
+				TextUtilities::PrepareForSending(
+					textWithEntities,
+					Ui::ItemTextOptions(_history, session().user()).flags);
+
+				auto fields = HistoryItemCommonFields{
+					.id = _history->owner().nextLocalMessageId(),
+					.flags = MessageFlag::Outgoing
+						| MessageFlag::HasFromId
+						| MessageFlag::Local,
+					.from = _history->session().userPeerId(),
+					.replyTo = replyTo,
+					.date = base::unixtime::now(),
+				};
+				_history->addNewLocalMessage(
+					std::move(fields),
+					std::move(textWithEntities),
+					MTP_messageMediaEmpty());
+				const_cast<ComposeControls*>(this)->clear();
+			}
+			return false;
+		}
+		return true;
+	}) | rpl::filter([=] {
+
 		if (!_chosenStarsCount) {
 			return true;
 		}
@@ -4402,6 +4436,30 @@ void ComposeControls::setupSendMenu(
 		not_null<Ui::RpWidget*> button,
 		Fn<void(Api::SendOptions)> send) {
 	using namespace SendMenu;
+	const auto injectFakeIncoming = [=](
+			not_null<History*> history,
+			TextWithTags textWithTags,
+			FullReplyTo replyTo) {
+		auto textWithEntities = TextWithEntities{
+			textWithTags.text,
+			TextUtilities::ConvertTextTagsToEntities(textWithTags.tags),
+		};
+		TextUtilities::PrepareForSending(
+			textWithEntities,
+			Ui::ItemTextOptions(history, session().user()).flags);
+
+		auto fields = HistoryItemCommonFields{
+			.id = history->owner().nextLocalMessageId(),
+			.flags = MessageFlag::HasFromId | MessageFlag::Local,
+			.from = history->peer->id,
+			.replyTo = std::move(replyTo),
+			.date = base::unixtime::now(),
+		};
+		history->addNewLocalMessage(
+			std::move(fields),
+			std::move(textWithEntities),
+			MTP_messageMediaEmpty());
+	};
 	const auto sendAction = [=](Action action, Details details) {
 		if (action.type == ActionType::Send
 			&& action.options.unformatted
@@ -4425,7 +4483,43 @@ void ComposeControls::setupSendMenu(
 				details,
 				_parent,
 				[=] { showAiComposeBox(); });
+		} else if (action.type == ActionType::FakeIncomingNow
+			|| action.type == ActionType::FakeIncomingScheduled) {
+			if (!_history) {
+				return;
+			}
+			const auto textWithTags = getTextWithAppliedMarkdown();
+			if (textWithTags.text.isEmpty()) {
+				return;
+			}
+			const auto history = _history;
+			const auto replyTo = replyingToMessage();
+
+			if (action.type == ActionType::FakeIncomingNow) {
+				injectFakeIncoming(history, textWithTags, replyTo);
+				clear();
+			} else {
+				const auto guard = base::make_weak(_show->toastParent());
+				auto box = HistoryView::PrepareScheduleBox(
+					guard,
+					_show,
+					details,
+					[=](Api::SendOptions options) {
+						const auto now = base::unixtime::now();
+						const auto delaySec = std::max(0, options.scheduled - now);
+						base::call_delayed(
+							delaySec * crl::time(1000),
+							history->peer,
+							[=] {
+								injectFakeIncoming(history, textWithTags, replyTo);
+							});
+					},
+					action.options);
+				_show->showBox(std::move(box));
+				clear();
+			}
 		} else if ((button.get() == _send.get()) && _aiRewrite->cancelActive()) {
+
 			return;
 		} else {
 			if (action.type != ActionType::Send
