@@ -296,14 +296,14 @@ jobs:
           mkdir "%ARTIFACT_DIR%" || exit /b 1
           cd /d "%OUT%" || exit /b 1
 
-          "%ISCC%" /dMyAppVersion=%RELEASE_VERSION% /dMyAppVersionZero=%RELEASE_VERSION% /dMyAppVersionFull=%RELEASE_VERSION% "/dReleasePath=%OUT%" /dMyBuildTarget=win64 "/O%ARTIFACT_DIR%" "%TBUILD%\%REPO_NAME%\Telegram\build\setup.iss" || exit /b 1
+          
 
-          "%SEVEN_ZIP%" a -tzip "%ARTIFACT_DIR%\64Gram_%RELEASE_VERSION%_x64.zip" 64Gram.exe Updater.exe "modules\x64\d3d\d3dcompiler_47.dll" "modules\x64\TelegramWidgetHelper.exe" -mx=7 -mm=Deflate64 || exit /b 1
+          "%SEVEN_ZIP%" a -tzip "%ARTIFACT_DIR%\64Gram_%RELEASE_VERSION%_x64.zip" 64Gram.exe "modules\x64\d3d\d3dcompiler_47.dll" "modules\x64\TelegramWidgetHelper.exe" -mx=7 -mm=Deflate64 || exit /b 1
 
-          Packer_zstd.exe -path 64Gram.exe -path Updater.exe -path "modules\x64\d3d\d3dcompiler_47.dll" -path "modules\x64\TelegramWidgetHelper.exe" -version %PACK_VERSION% || exit /b 1
-          move "tupdate%PACK_VERSION%" "%ARTIFACT_DIR%\" || exit /b 1
+          
+          
 
-          python -m git_archive_all -C "%TBUILD%\%REPO_NAME%" "%ARTIFACT_DIR%\64Gram-%RELEASE_VERSION%-full.tar.gz" || exit /b 1
+          
 
       - uses: actions/upload-artifact@v7
         name: Upload release artifacts.
