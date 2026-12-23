@@ -44,6 +44,8 @@ enum class FillMenuResult : uchar {
 enum class ActionType : uchar {
 	Send,
 	Schedule,
+	FakeIncomingNow,
+	FakeIncomingScheduled,
 	SpoilerOn,
 	SpoilerOff,
 	CaptionUp,
