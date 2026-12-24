@@ -463,11 +463,14 @@ bool Instance::Inner::initializeFFmpeg() {
 
 	av_opt_set_int(d->codecContext, "refcounted_frames", 1, 0);
 
-	d->codecContext->sample_fmt = AV_SAMPLE_FMT_FLTP;
+d->codecContext->sample_fmt = (d->codec && d->codec->sample_fmts)
+		? d->codec->sample_fmts[0]
+		: AV_SAMPLE_FMT_FLTP;
 	d->codecContext->bit_rate = 128000;
-	d->codecContext->ch_layout = AV_CHANNEL_LAYOUT_STEREO;
+	av_channel_layout_default(&d->codecContext->ch_layout, 2);
 	d->channels = d->codecContext->ch_layout.nb_channels;
 	d->codecContext->sample_rate = kCaptureFrequency;
+	d->codecContext->strict_std_compliance = FF_COMPLIANCE_EXPERIMENTAL;
 
 	if (d->fmtContext->oformat->flags & AVFMT_GLOBALHEADER) {
 		d->codecContext->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
