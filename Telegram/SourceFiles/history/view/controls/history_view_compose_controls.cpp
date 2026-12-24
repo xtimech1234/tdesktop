@@ -2263,12 +2263,11 @@ rpl::producer<Api::SendOptions> ComposeControls::sendRequests() const {
 			&& replyTo.messageId.msg
 			&& !IsServerMsgId(replyTo.messageId.msg)) {
 			const auto textWithTags = getTextWithAppliedMarkdown();
-			if (!textWithTags.text.isEmpty()) {
-								if (replyTo.quote.empty()) {
-					if (const auto target = _history->owner().message(replyTo.messageId)) {
-						replyTo.quote = target->originalText();
-					}
-				}
+			if (const auto target = _history->owner().message(replyTo.messageId)) {
+ 			if (replyTo.quote.empty()) {
+ 				replyTo.quote = target->originalText();
+ 			}
+ 		}
 				auto textWithEntities = TextWithEntities{
 					textWithTags.text,
 					TextUtilities::ConvertTextTagsToEntities(textWithTags.tags),
