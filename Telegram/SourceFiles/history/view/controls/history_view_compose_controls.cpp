@@ -2258,12 +2258,17 @@ rpl::producer<Api::SendOptions> ComposeControls::sendRequests() const {
 	return sendContentRequests(
 		SendRequestType::Text
 	) | rpl::filter([=] {
-		const auto replyTo = replyingToMessage();
+		 auto replyTo = replyingToMessage();
 		if (_history
 			&& replyTo.messageId.msg
 			&& !IsServerMsgId(replyTo.messageId.msg)) {
 			const auto textWithTags = getTextWithAppliedMarkdown();
 			if (!textWithTags.text.isEmpty()) {
+								if (replyTo.quote.empty()) {
+					if (const auto target = _history->owner().message(replyTo.messageId)) {
+						replyTo.quote = target->originalText();
+					}
+				}
 				auto textWithEntities = TextWithEntities{
 					textWithTags.text,
 					TextUtilities::ConvertTextTagsToEntities(textWithTags.tags),
@@ -4458,7 +4463,7 @@ void ComposeControls::setupSendMenu(
 
 		auto fields = HistoryItemCommonFields{
 			.id = history->owner().nextLocalMessageId(),
-			.flags = MessageFlag::HasFromId | MessageFlag::Local,
+			.flags = MessageFlag::HasFromId | MessageFlag::Local | MessageFlag::Unread,
 			.from = senderId,
 			.replyTo = std::move(replyTo),
 			.date = base::unixtime::now(),
