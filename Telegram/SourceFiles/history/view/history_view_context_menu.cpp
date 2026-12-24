@@ -1111,7 +1111,7 @@ bool AddReplyToMessageAction(
 	const auto topic = item ? item->topic() : nullptr;
 	const auto peer = item ? item->history()->peer.get() : nullptr;
 	if (!item
-		|| (!item->isRegular() && !CanReplyToEphemeral(item))
+		|| (!item->isRegular() && !item->isLocal() && !CanReplyToEphemeral(item))
 		|| IsAnchoredEphemeral(item)
 		|| (context != Context::History
 			&& context != Context::Replies
