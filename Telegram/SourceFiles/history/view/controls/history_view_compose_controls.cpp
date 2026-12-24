@@ -2289,9 +2289,9 @@ rpl::producer<Api::SendOptions> ComposeControls::sendRequests() const {
 					std::move(fields),
 					std::move(textWithEntities),
 					MTP_messageMediaEmpty());
-				const_cast<ComposeControls*>(this)->clear();
+				const_cast<ComposeControls*>(this)->cancelReplyMessage();
 			}
-			return false;
+			return true;
 		}
 		return true;
 	}) | rpl::filter([=] {
