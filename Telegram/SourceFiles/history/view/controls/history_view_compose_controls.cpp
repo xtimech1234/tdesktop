@@ -4473,6 +4473,7 @@ void ComposeControls::setupSendMenu(
 			std::move(textWithEntities),
 			MTP_messageMediaEmpty());
 		history->setUnreadCount(history->unreadCount() + 1);
+			};
 
 	const auto sendAction = [=](Action action, Details details) {
 		if (action.type == ActionType::Send
