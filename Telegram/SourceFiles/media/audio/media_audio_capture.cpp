@@ -393,7 +393,7 @@ void Instance::Inner::start(
 	d->device = alcCaptureOpenDevice(
 		utf.empty() ? nullptr : utf.c_str(),
 		kCaptureFrequency,
-		AL_FORMAT_MONO16,
+		AL_FORMAT_STEREO16,
 		kCaptureFrequency / 5);
 	if (!d->device) {
 		LOG(("Audio Error: capture device not present!"));
@@ -464,8 +464,8 @@ bool Instance::Inner::initializeFFmpeg() {
 	av_opt_set_int(d->codecContext, "refcounted_frames", 1, 0);
 
 	d->codecContext->sample_fmt = AV_SAMPLE_FMT_FLTP;
-	d->codecContext->bit_rate = 32000;
-	d->codecContext->ch_layout = AV_CHANNEL_LAYOUT_MONO;
+	d->codecContext->bit_rate = 128000;
+	d->codecContext->ch_layout = AV_CHANNEL_LAYOUT_STEREO;
 	d->channels = d->codecContext->ch_layout.nb_channels;
 	d->codecContext->sample_rate = kCaptureFrequency;
 
@@ -725,7 +725,7 @@ void Instance::Inner::process() {
 	if (samples > 0) {
 		// Get samples from OpenAL
 		auto s = _captured.size();
-		auto news = s + static_cast<int>(samples * sizeof(short));
+		auto news = s + static_cast<int>(samples * sizeof(short) * 2);
 		if (news / kCaptureBufferSlice > s / kCaptureBufferSlice) {
 			_captured.reserve(((news / kCaptureBufferSlice) + 1) * kCaptureBufferSlice);
 		}
@@ -748,14 +748,14 @@ void Instance::Inner::process() {
 		if (_tap) {
 			_tap(gsl::make_span(
 				reinterpret_cast<const int16*>(_captured.constData() + s),
-				samples));
+								samples * 2));
 		}
-		qint32 samplesFull = d->fullSamples + _captured.size() / sizeof(short);
+				qint32 samplesFull = d->fullSamples + _captured.size() / (sizeof(short) * 2);
 		const auto fresh = reinterpret_cast<int16*>(_captured.data() + s);
 		CorrectStart(
 			d->startCorrection,
 			samplesFull - samples,
-			gsl::make_span(fresh, samples));
+			gsl::make_span(fresh, samples * 2));
 
 		// Count new recording level and update view
 		for (auto ptr = (const short*)(_captured.constData() + s), end = (const short*)(_captured.constData() + news); ptr < end; ++ptr) {
@@ -798,7 +798,7 @@ bool Instance::Inner::processFrame(int32 offset, int32 framesize) {
 		fail();
 		return false;
 	}
-	auto samplesCnt = static_cast<int>(framesize / sizeof(short));
+	auto samplesCnt = static_cast<int>(framesize / (sizeof(short) * 2));
 
 	int res = 0;
 	char err[AV_ERROR_MAX_STRING_SIZE] = { 0 };
@@ -808,8 +808,9 @@ bool Instance::Inner::processFrame(int32 offset, int32 framesize) {
 
 	//	memcpy(d->srcSamplesData[0], _captured.constData() + offset, framesize);
 
-	d->waveform.reserve(d->waveform.size() + (samplesCnt / d->waveformEach) + 1);
-	for (short *ptr = srcSamplesDataChannel, *end = ptr + samplesCnt; ptr != end; ++ptr) {
+	const auto totalSamples = samplesCnt * 2;
+	d->waveform.reserve(d->waveform.size() + (totalSamples / d->waveformEach) + 1);
+	for (short *ptr = srcSamplesDataChannel, *end = ptr + totalSamples; ptr != end; ++ptr) {
 		uint16 value = std::abs(int(*ptr));
 		if (d->waveformPeak < value) {
 			d->waveformPeak = value;
