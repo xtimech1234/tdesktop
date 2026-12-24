@@ -4461,9 +4461,9 @@ void ComposeControls::setupSendMenu(
 			textWithEntities,
 			Ui::ItemTextOptions(history, session().user()).flags);
 
-		auto fields = HistoryItemCommonFields{
+	auto fields = HistoryItemCommonFields{
 			.id = history->owner().nextLocalMessageId(),
-			.flags = MessageFlag::HasFromId | MessageFlag::Local | MessageFlag::Unread,
+			.flags = MessageFlag::HasFromId | MessageFlag::Local,
 			.from = senderId,
 			.replyTo = std::move(replyTo),
 			.date = base::unixtime::now(),
@@ -4472,7 +4472,7 @@ void ComposeControls::setupSendMenu(
 			std::move(fields),
 			std::move(textWithEntities),
 			MTP_messageMediaEmpty());
-	};
+		history->setUnreadCount(history->unreadCount() + 1);
 
 	const auto sendAction = [=](Action action, Details details) {
 		if (action.type == ActionType::Send
