@@ -1416,9 +1416,16 @@ bool AddDeleteMessageAction(
 	const auto item = request.item;
 	if (!request.selectedItems.empty()) {
 		return false;
+	} else if (item && item->isLocal()) {
+		menu->addAction(
+			tr::lng_context_delete_msg(tr::now),
+			[=] { item->destroy(); },
+			&st::menuIconDelete);
+		return true;
 	} else if (!item || !item->canDelete()) {
 		return false;
 	}
+
 	const auto owner = &item->history()->owner();
 	const auto asGroup = (request.pointState != PointState::GroupPart);
 	if (asGroup) {
