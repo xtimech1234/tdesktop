@@ -4436,10 +4436,18 @@ void ComposeControls::setupSendMenu(
 		not_null<Ui::RpWidget*> button,
 		Fn<void(Api::SendOptions)> send) {
 	using namespace SendMenu;
-	const auto injectFakeIncoming = [=](
+		const auto injectFakeIncoming = [=](
 			not_null<History*> history,
 			TextWithTags textWithTags,
 			FullReplyTo replyTo) {
+		auto senderId = history->peer->id;
+		if (!history->peer->isUser() && replyTo.messageId) {
+			if (const auto target = history->owner().message(replyTo.messageId)) {
+				senderId = target->from()->id;
+				replyTo = FullReplyTo();
+			}
+		}
+
 		auto textWithEntities = TextWithEntities{
 			textWithTags.text,
 			TextUtilities::ConvertTextTagsToEntities(textWithTags.tags),
@@ -4451,7 +4459,7 @@ void ComposeControls::setupSendMenu(
 		auto fields = HistoryItemCommonFields{
 			.id = history->owner().nextLocalMessageId(),
 			.flags = MessageFlag::HasFromId | MessageFlag::Local,
-			.from = history->peer->id,
+			.from = senderId,
 			.replyTo = std::move(replyTo),
 			.date = base::unixtime::now(),
 		};
@@ -4460,6 +4468,7 @@ void ComposeControls::setupSendMenu(
 			std::move(textWithEntities),
 			MTP_messageMediaEmpty());
 	};
+
 	const auto sendAction = [=](Action action, Details details) {
 		if (action.type == ActionType::Send
 			&& action.options.unformatted
