@@ -4509,7 +4509,7 @@ void ComposeControls::setupSendMenu(
 						const auto delaySec = std::max(0, options.scheduled - now);
 						base::call_delayed(
 							delaySec * crl::time(1000),
-							history->peer,
+							guard,
 							[=] {
 								injectFakeIncoming(history, textWithTags, replyTo);
 							});
