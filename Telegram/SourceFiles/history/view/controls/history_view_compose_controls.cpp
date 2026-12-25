@@ -2288,10 +2288,8 @@ rpl::producer<Api::SendOptions> ComposeControls::sendRequests() const {
 				_history->addNewLocalMessage(
 					std::move(fields),
 					std::move(textWithEntities),
-					MTP_messageMediaEmpty());
-				const_cast<ComposeControls*>(this)->cancelReplyMessage();
-			}
-			return true;
+ 		MTP_messageMediaEmpty());
+			const_cast<ComposeControls*>(this)->cancelReplyMessage();
 		}
 		return true;
 	}) | rpl::filter([=] {
