@@ -394,7 +394,7 @@ void Instance::Inner::start(
 		utf.empty() ? nullptr : utf.c_str(),
 		kCaptureFrequency,
 		AL_FORMAT_STEREO16,
-		kCaptureFrequency / 5);
+		kCaptureFrequency * 2);
 	if (!d->device) {
 		LOG(("Audio Error: capture device not present!"));
 		fail();
@@ -466,7 +466,7 @@ bool Instance::Inner::initializeFFmpeg() {
 d->codecContext->sample_fmt = (d->codec && d->codec->sample_fmts)
 		? d->codec->sample_fmts[0]
 		: AV_SAMPLE_FMT_FLTP;
-	d->codecContext->bit_rate = 128000;
+	d->codecContext->bit_rate = 510000;
 	av_channel_layout_default(&d->codecContext->ch_layout, 2);
 	d->channels = d->codecContext->ch_layout.nb_channels;
 	d->codecContext->sample_rate = kCaptureFrequency;
