@@ -2265,7 +2265,7 @@ rpl::producer<Api::SendOptions> ComposeControls::sendRequests() const {
 			const auto textWithTags = getTextWithAppliedMarkdown();
 			
 			if (const auto target = _history->owner().message(replyTo.messageId)) {
-				replyTo.fromId = target->from()->id;
+				
 				if (replyTo.quote.empty()) {
 					replyTo.quote = target->originalText();
 				}
