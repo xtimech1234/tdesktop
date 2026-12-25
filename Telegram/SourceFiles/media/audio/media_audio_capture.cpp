@@ -650,9 +650,10 @@ void Instance::Inner::stop(Fn<void(Result&&)> callback) {
 			d->waveformPeak = 0;
 			d->waveform.clear();
 		} else {
-			if (capturedSamples % d->srcSamples) {
+		const auto frameSamples = d->srcSamples * d->channels;
+			if (capturedSamples % frameSamples) {
 				int32 s = _captured.size();
-				_captured.resize(s + (d->srcSamples - (capturedSamples % d->srcSamples)) * sizeof(short));
+				_captured.resize(s + (frameSamples - (capturedSamples % frameSamples)) * sizeof(short));
 				memset(_captured.data() + s, 0, _captured.size() - s);
 			}
 
